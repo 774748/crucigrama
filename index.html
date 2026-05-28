@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crucigrama Diario — El Crucigrama de España</title>
+<meta name="description" content="Un crucigrama nuevo cada día. Ponte a prueba con el mejor crucigrama en español." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <rect x="2" y="2" width="11" height="11" fill="currentColor" opacity=".95"/>
+          <rect x="14" y="2" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="26" y="2" width="11" height="11" fill="currentColor" opacity=".4"/>
+          <rect x="2" y="14" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="14" y="14" width="11" height="11" fill="currentColor" opacity=".95"/>
+          <rect x="26" y="14" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="2" y="26" width="11" height="11" fill="currentColor" opacity=".4"/>
+          <rect x="14" y="26" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="26" y="26" width="11" height="11" fill="currentColor" opacity=".95"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-name">Crucigrama</h1>
+        <span class="brand-sub">Diario · España</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="#" class="nav-link active">Hoy</a>
+      <a href="#" class="nav-link">Archivo</a>
+      <a href="#" class="nav-link">Reglas</a>
+      <a href="#" class="nav-link">Ranking</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-ghost" id="themeToggle" aria-label="Cambiar tema">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn-primary">Iniciar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <section class="hero">
+    <div class="hero-meta">
+      <span class="hero-date" id="todayDate">—</span>
+      <span class="dot-sep">·</span>
+      <span class="hero-edition">Edición Nº <span id="editionNumber">001</span></span>
+    </div>
+    <h2 class="hero-title">
+      El crucigrama<br/>
+      <em>de hoy.</em>
+    </h2>
+    <p class="hero-lede">
+      Cada mañana, una rejilla nueva. Pistas afiladas, palabras del español de toda
+      Hispanoamérica, y una hora exacta para presumir del tiempo.
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-value" id="statPlayers">—</span>
+        <span class="stat-label">jugadores hoy</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="statAvg">—</span>
+        <span class="stat-label">tiempo medio</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="statBest">—</span>
+        <span class="stat-label">mejor marca</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="puzzle-shell">
+
+    <div class="puzzle-toolbar">
+      <div class="timer-cluster">
+        <div class="timer-led" aria-hidden="true"></div>
+        <span class="timer-time" id="timer">00:00</span>
+        <span class="timer-label">tiempo</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <button class="tool-btn" data-action="check" title="Comprobar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Comprobar
+        </button>
+        <button class="tool-btn" data-action="reveal" title="Revelar letra">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Revelar
+        </button>
+        <button class="tool-btn" data-action="clear" title="Borrar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Borrar
+        </button>
+        <button class="tool-btn primary" data-action="pause" id="pauseBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          Pausar
+        </button>
+      </div>
+    </div>
+
+    <div class="puzzle-grid">
+
+      <div class="grid-wrapper">
+        <div class="grid-paper">
+          <div class="grid" id="crosswordGrid" role="grid" aria-label="Crucigrama">
+            <!-- La rejilla se genera con JS -->
+          </div>
+        </div>
+
+        <div class="active-clue" id="activeClue">
+          <span class="active-clue-tag">— Selecciona una casilla —</span>
+          <span class="active-clue-text"></span>
+        </div>
+      </div>
+
+      <aside class="clues-panel">
+        <div class="clues-block">
+          <h3 class="clues-title">
+            <span class="clues-num">→</span> Horizontales
+          </h3>
+          <ol class="clues-list" id="acrossList"></ol>
+        </div>
+        <div class="clues-block">
+          <h3 class="clues-title">
+            <span class="clues-num">↓</span> Verticales
+          </h3>
+          <ol class="clues-list" id="downList"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="info-strip">
+    <div class="info-card">
+      <div class="info-num">01</div>
+      <h4 class="info-h">Renovación diaria</h4>
+      <p class="info-p">A las 06:00 (hora peninsular) se publica una rejilla nueva, generada y validada de forma automática.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-num">02</div>
+      <h4 class="info-h">Español global</h4>
+      <p class="info-p">Voces de España y de toda Latinoamérica. Si la palabra está en el diccionario, puede aparecer.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-num">03</div>
+      <h4 class="info-h">Tu tiempo cuenta</h4>
+      <p class="info-p">El cronómetro se guarda al terminar. Compite contigo, con tus amigos y con el resto del país.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Crucigrama Diario</span>
+      <p class="footer-tag">Un crucigrama. Cada día. Para todo el español.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <span class="footer-col-title">Juego</span>
+        <a href="#">Hoy</a>
+        <a href="#">Archivo</a>
+        <a href="#">Reglas</a>
+      </div>
+      <div>
+        <span class="footer-col-title">Comunidad</span>
+        <a href="#">Ranking</a>
+        <a href="#">Foro</a>
+        <a href="#">Newsletter</a>
+      </div>
+      <div>
+        <span class="footer-col-title">Sobre</span>
+        <a href="#">Equipo</a>
+        <a href="#">Contacto</a>
+        <a href="#">Privacidad</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>© <span id="year">2026</span> Crucigrama Diario</span>
+    <span class="footer-time">Próxima rejilla en <span id="countdown">—</span></span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
