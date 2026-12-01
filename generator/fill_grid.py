@@ -14,7 +14,7 @@ SIZE = 15
 MIN_LEN = 3
 MAX_LEN = 8
 REVERSED_PENALTY = 2.5
-REVERSED_MAX_RATIO = 0.12
+REVERSED_MAX_RATIO = 0.06
 NODE_LIMIT = 20000
 TIME_LIMIT = 600
 
@@ -55,7 +55,8 @@ def load_lexicon(freq):
         if w.endswith("O"):
             forms += [w[:-1] + "A", w[:-1] + "AS"]
         for f in forms:
-            if f not in base and freq.get(f, 0) >= 2.0:
+            min_freq = 2.0 if f.endswith("S") and not f.endswith("AS") else 3.0
+            if f not in base and freq.get(f, 0) >= min_freq:
                 words[f] = w
     extra = HERE / "whitelist_extra.txt"
     if extra.exists():

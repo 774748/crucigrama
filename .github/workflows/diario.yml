@@ -26,13 +26,22 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Generate grid
-        run: python generator/fill_grid.py --date "$(date -u +%F)" --out puzzle.json
-
-      - name: Generate clues
+      - name: Generate grid and clues
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python generator/generate_clues.py
+        run: |
+          set +e
+          DAY=$(date -u +%F)
+          for i in 1 2 3 4; do
+            echo "=== Attempt $i ==="
+            python generator/fill_grid.py --date "$DAY" --seed "$DAY-$i" --out puzzle.json || exit 1
+            python generator/generate_clues.py
+            code=$?
+            [ $code -eq 0 ] && exit 0
+            [ $code -ne 2 ] && exit $code
+            echo "Words without clue, retrying with a new grid"
+          done
+          echo "Publishing last attempt with missing clues"
 
       - name: Archive and commit
         run: |

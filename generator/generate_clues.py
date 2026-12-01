@@ -44,7 +44,7 @@ except ImportError:
 PUZZLE_FILE = Path(__file__).parent.parent / "puzzle.json"
 
 # Modelo: Haiku es el más barato y suficiente para pistas
-MODEL = "claude-haiku-4-5-20251001"
+MODEL = "claude-sonnet-4-5"
 
 # Cuántas pistas pedir por llamada (más = menos llamadas pero más larga la respuesta)
 BATCH_SIZE = 40
@@ -71,7 +71,11 @@ Reglas de oro para las pistas que SÍ conoces:
 
 4. **Cero comillas, cero artículos al principio**: nunca empieces con "El", "La", "Un", "Una" salvo que sea imprescindible. Nunca uses comillas.
 
-5. **Sin la palabra misma**: la pista no debe contener la palabra-respuesta ni una versión obvia (no uses "amar" en la pista de "AMOR").
+5. **Sin la palabra misma**: la pista no puede contener la palabra-respuesta ni ninguna palabra de su misma familia (no uses "amar" en la pista de "AMOR", ni "asa" en la de "ASA").
+
+5b. **Concordancia exacta**: la pista debe poder sustituir a la respuesta en una frase. Mismo género, número, tiempo y persona: ÚNICA → "Sola, sin igual" (no "Solo"); NÍTIDA → "Clara, diáfana"; RETRATA → "Pinta a alguien" (presente); TEN → "Posee tú" (imperativo).
+
+5c. **Exactitud**: si dudas entre dos significados, elige el más conocido. Si no estás seguro de que la definición sea correcta, marca DESCONOCIDA.
 
 6. **Palabras al revés**: cuando te diga que una palabra va "al revés", añade un toque sutil al final — por ejemplo, "(visto al espejo)", "(en sentido contrario)", "(de derecha a izquierda)". Varía las fórmulas. No digas literalmente "al revés".
 
@@ -267,8 +271,7 @@ def main():
                     f.write(w + "\n")
             print(f"\n[blacklist] {len(nuevas)} palabras añadidas a blacklist.txt")
             print("Se evitarán automáticamente en futuras generaciones.")
-        print("\nConsidera regenerar el crucigrama (python generate_grid.py) para")
-        print("intentar evitarlas, o añade las pistas a mano en puzzle.json.")
+        sys.exit(2)
 
 
 if __name__ == "__main__":
