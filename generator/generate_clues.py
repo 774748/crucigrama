@@ -44,7 +44,7 @@ except ImportError:
 PUZZLE_FILE = Path(__file__).parent.parent / "puzzle.json"
 
 # Modelo: Haiku es el más barato y suficiente para pistas
-MODEL = "claude-sonnet-4-5"
+MODEL = "claude-sonnet-5-5"
 
 # Cuántas pistas pedir por llamada (más = menos llamadas pero más larga la respuesta)
 BATCH_SIZE = 40

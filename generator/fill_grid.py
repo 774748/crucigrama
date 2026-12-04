@@ -71,7 +71,7 @@ class Lexicon:
     def __init__(self, words, freq, rng, allow_reversed=True):
         self.by_len = {}
         entries = []
-        for w in words:
+        for w in sorted(words):
             score = freq.get(w, 0.0) + rng.random() * 1.5
             entries.append((w, w, False, score))
             if allow_reversed and freq.get(w, 0) >= 3.0:
