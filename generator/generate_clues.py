@@ -147,21 +147,18 @@ def pedir_pistas(client, batch, intentos=3):
         try:
             res = client.messages.create(
                 model=MODEL,
-                max_tokens=2048,
+                max_tokens=4096,
                 system=SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": user_msg}],
             )
             texto = res.content[0].text.strip()
-            # Quitar fences ```json si los hubiera
-            if texto.startswith("```"):
-                texto = texto.split("```", 2)[1]
-                if texto.startswith("json"):
-                    texto = texto[4:]
-                texto = texto.strip()
-            data = json.loads(texto)
+            ini, fin = texto.find("{"), texto.rfind("}")
+            if ini == -1 or fin == -1:
+                raise json.JSONDecodeError("no JSON object found", texto, 0)
+            data = json.loads(texto[ini:fin + 1])
             return {c["id"]: c["clue"] for c in data["clues"]}
         except json.JSONDecodeError as e:
-            last_error = f"respuesta no es JSON válido: {e}"
+            last_error = f"respuesta no es JSON válido: {e} | inicio: {texto[:200]!r}"
         except Exception as e:
             last_error = str(e)
         time.sleep(1)
@@ -245,6 +242,12 @@ def main():
 
         # Guardado parcial por si peta a mitad
         guardar_puzzle(puzzle)
+
+    vacias = [e["original"] for d in ("across", "down") for e in puzzle[d]
+              if not e.get("clue", "").strip() and not e.get("unknown")]
+    if vacias:
+        print(f"\n[error] {len(vacias)} palabras sin pista por fallo de la API; no se publica")
+        sys.exit(1)
 
     # Informe final
     desconocidas = []
