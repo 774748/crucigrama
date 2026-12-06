@@ -147,11 +147,11 @@ def pedir_pistas(client, batch, intentos=3):
         try:
             res = client.messages.create(
                 model=MODEL,
-                max_tokens=4096,
+                max_tokens=8000,
                 system=SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": user_msg}],
             )
-            texto = res.content[0].text.strip()
+            texto = "".join(b.text for b in res.content if getattr(b, "type", "") == "text").strip()
             ini, fin = texto.find("{"), texto.rfind("}")
             if ini == -1 or fin == -1:
                 raise json.JSONDecodeError("no JSON object found", texto, 0)
