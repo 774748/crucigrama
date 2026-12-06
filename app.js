@@ -184,10 +184,19 @@ function updateActiveClue() {
   if (!entry) { tag.textContent = '—'; text.textContent = ''; return; }
   const dir = state.active.dir === 'across' ? 'horizontal' : 'vertical';
   let extra = '';
-  if (entry.reversed) extra += ' · al revés';
   if (entry.compound) extra += ' · compuesta';
   tag.textContent = `${entry.number} ${dir}${extra}`;
-  text.textContent = entry.clue || '(pista pendiente)';
+  text.textContent = entry.clue ? clueText(entry) : '(pista pendiente)';
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function clueText(e) {
+  let t = e.clue.trim();
+  if (e.reversed) t = t.replace(/\s*\([^)]*\)\s*$/, '') + ' (inv)';
+  return t;
 }
 
 function highlightActiveClueInList() {
@@ -311,10 +320,9 @@ function buildClueLists() {
       li.className = 'clue-item';
       li.dataset.number = e.number;
       let marca = '';
-      if (e.reversed) marca += ' <span class="clue-tag" title="Al revés">⇋</span>';
       if (e.compound) marca += ' <span class="clue-tag" title="Compuesta">⊕</span>';
-      const pista = e.clue || '<em style="opacity:.5">(pista pendiente)</em>';
-      li.innerHTML = `<span class="clue-num">${e.number}</span><span class="clue-text">${pista}${marca} <span class="clue-len">(${e.length})</span></span>`;
+      const pista = e.clue ? escapeHtml(clueText(e)) : '<em style="opacity:.5">(pista pendiente)</em>';
+      li.innerHTML = `<span class="clue-num">${e.number}</span><span class="clue-text">${pista}${marca}</span>`;
       li.addEventListener('click', () => {
         state.active.dir = dir;
         selectCell(e.row, e.col);
