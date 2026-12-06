@@ -9,8 +9,7 @@ puzzle.json actualizado con las pistas rellenas.
 Las palabras que ya tienen pista preestablecida (símbolos químicos,
 pronombres, etc.) NO se mandan a la API, así ahorramos tokens.
 
-Las palabras invertidas reciben una pista sutil con un toque que sugiere la
-inversión, sin decirlo abiertamente.
+Las palabras invertidas se marcan con "(inv)" en la web, no en la pista.
 
 Requisitos:
 - pip install anthropic
@@ -77,7 +76,7 @@ Reglas de oro para las pistas que SÍ conoces:
 
 5c. **Exactitud**: si dudas entre dos significados, elige el más conocido. Si no estás seguro de que la definición sea correcta, marca DESCONOCIDA.
 
-6. **Palabras al revés**: cuando te diga que una palabra va "al revés", añade un toque sutil al final — por ejemplo, "(visto al espejo)", "(en sentido contrario)", "(de derecha a izquierda)". Varía las fórmulas. No digas literalmente "al revés".
+6. **Sin añadidos**: no añadas paréntesis, notas ni el número de letras al final de la pista.
 
 7. **Palabras compuestas**: cuando te indique que es compuesta sin espacio, añade "(todo junto)" o "(en una sola palabra)" al final.
 
@@ -128,8 +127,6 @@ def construir_peticion(batch):
     for idx, (_, entry) in enumerate(batch, start=1):
         palabra = entry["original"]
         notas = []
-        if entry.get("reversed"):
-            notas.append("AL REVÉS")
         if entry.get("compound"):
             notas.append("COMPUESTA SIN ESPACIO")
         nota = f" [{', '.join(notas)}]" if notas else ""
