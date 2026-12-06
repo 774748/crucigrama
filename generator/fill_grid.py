@@ -12,6 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 SIZE = 15
 MIN_LEN = 3
+MIN_FREQ = 0.5
 MAX_LEN = 8
 REVERSED_PENALTY = 2.5
 REVERSED_MAX_RATIO = 0.06
@@ -64,7 +65,8 @@ def load_lexicon(freq):
             if l.strip():
                 words.setdefault(normalize(l), normalize(l))
     return {w: lemma for w, lemma in words.items()
-            if w.isalpha() and MIN_LEN <= len(w) <= MAX_LEN and w not in black and lemma not in black}
+            if w.isalpha() and MIN_LEN <= len(w) <= MAX_LEN and w not in black and lemma not in black
+            and (not freq or freq.get(w, 0) >= MIN_FREQ)}
 
 
 class Lexicon:

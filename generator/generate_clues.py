@@ -91,6 +91,11 @@ Devuelve un objeto JSON con esta estructura exacta:
 El "id" es el que te pase en la petición."""
 
 
+RETRY_PROMPT = SYSTEM_PROMPT + """
+
+SEGUNDA OPORTUNIDAD: estas palabras ya se marcaron como desconocidas, pero todas figuran en el diccionario de la RAE (pueden ser plurales, femeninos, formas verbales o voces poco usadas). Da su definición de diccionario más común, breve y correcta. Marca DESCONOCIDA solo si de verdad no conoces ningún significado."""
+
+
 def cargar_puzzle():
     if not PUZZLE_FILE.exists():
         print(f"[error] no existe {PUZZLE_FILE}")
@@ -132,7 +137,7 @@ def construir_peticion(batch):
     return "\n".join(lineas)
 
 
-def pedir_pistas(client, batch, intentos=3):
+def pedir_pistas(client, batch, intentos=3, system=None):
     """Llama a la API de Claude con un lote y devuelve un dict {id: pista}."""
     bloque = construir_peticion(batch)
     user_msg = (
@@ -148,7 +153,7 @@ def pedir_pistas(client, batch, intentos=3):
             res = client.messages.create(
                 model=MODEL,
                 max_tokens=8000,
-                system=SYSTEM_PROMPT,
+                system=system or SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": user_msg}],
             )
             texto = "".join(b.text for b in res.content if getattr(b, "type", "") == "text").strip()
@@ -241,6 +246,19 @@ def main():
                     print(f"        {entry['original']:20s} → {pista_limpia}")
 
         # Guardado parcial por si peta a mitad
+        guardar_puzzle(puzzle)
+
+    reintento = [(d, e) for d in ("across", "down") for e in puzzle[d] if e.get("unknown")]
+    if reintento:
+        print(f"\n[reintento] {len(reintento)} palabras desconocidas, segunda oportunidad")
+        resultado = pedir_pistas(client, reintento, system=RETRY_PROMPT)
+        for idx, (_, entry) in enumerate(reintento, start=1):
+            pista = (resultado.get(idx) or "").strip()
+            if pista and pista.upper() != "DESCONOCIDA":
+                entry["clue"] = pista
+                entry["unknown"] = False
+                total += 1
+                print(f"        {entry['original']:20s} → {pista}")
         guardar_puzzle(puzzle)
 
     vacias = [e["original"] for d in ("across", "down") for e in puzzle[d]
