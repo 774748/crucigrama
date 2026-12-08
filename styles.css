@@ -269,6 +269,18 @@ body {
 }
 
 .toolbar-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+.tool-menu { position: relative; }
+.tool-menu-list {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 190px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.25); padding: 6px;
+}
+.tool-menu.open .tool-menu-list { display: block; }
+.tool-menu-item {
+  display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px;
+  padding: 8px 10px; font-family: var(--sans); font-size: 13px; color: var(--ink); cursor: pointer;
+}
+.tool-menu-item:hover { background: var(--bg-soft); }
 .tool-btn {
   display: flex;
   align-items: center;

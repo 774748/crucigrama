@@ -93,10 +93,17 @@
       </div>
 
       <div class="toolbar-controls">
-        <button class="tool-btn" data-action="check" title="Comprobar">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          Comprobar
-        </button>
+        <div class="tool-menu" id="checkMenu">
+          <button class="tool-btn" data-action="check-menu" title="Comprobar" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Comprobar
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tool-menu-list" role="menu">
+            <button class="tool-menu-item" role="menuitem" data-action="check-word">Esta palabra</button>
+            <button class="tool-menu-item" role="menuitem" data-action="check-all">Todo el crucigrama</button>
+          </div>
+        </div>
         <button class="tool-btn" data-action="reveal" title="Revelar letra">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           Revelar

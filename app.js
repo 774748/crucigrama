@@ -403,12 +403,55 @@ function setupButtons() {
   document.querySelectorAll('.tool-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.action;
-      if (action === 'check') checkAnswers();
+      if (action === 'check-menu') toggleCheckMenu();
       else if (action === 'reveal') revealLetter();
       else if (action === 'clear') clearAll();
       else if (action === 'pause') togglePause();
     });
   });
+}
+
+function toggleCheckMenu(force) {
+  const menu = document.getElementById('checkMenu');
+  const open = force !== undefined ? force : !menu.classList.contains('open');
+  menu.classList.toggle('open', open);
+  menu.querySelector('[data-action="check-menu"]').setAttribute('aria-expanded', open);
+}
+
+function setupCheckMenu() {
+  document.querySelectorAll('.tool-menu-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.action === 'check-word') checkWord();
+      else checkAnswers();
+      toggleCheckMenu(false);
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#checkMenu')) toggleCheckMenu(false);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleCheckMenu(false); });
+}
+
+function checkCell(r, c) {
+  const got = state.inputs[`${r},${c}`] || '';
+  const cell = state.cells[r][c];
+  cell.classList.remove('wrong', 'right');
+  if (!got) return false;
+  const ok = got === state.puzzle.solution[r][c];
+  cell.classList.add(ok ? 'right' : 'wrong');
+  return ok;
+}
+
+function checkWord() {
+  const dir = state.active.dir;
+  const entry = (state.cellToEntries[`${state.active.row},${state.active.col}`] || {})[dir];
+  if (!entry) return;
+  const cells = entryCells(entry, dir);
+  const results = cells.map(([r, c]) => checkCell(r, c));
+  const li = clueItem(entry, dir);
+  if (!li) return;
+  li.classList.remove('ok', 'bad');
+  if (cells.every(([r, c]) => state.inputs[`${r},${c}`])) li.classList.add(results.every(Boolean) ? 'ok' : 'bad');
 }
 
 function checkAnswers() {
@@ -518,6 +561,7 @@ async function init() {
   buildClueLists();
   setupKeyboard();
   setupButtons();
+  setupCheckMenu();
   startTimer();
 }
 
