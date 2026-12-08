@@ -224,7 +224,7 @@ function setupKeyboard() {
 
     if (/^[a-zA-ZñÑ]$/.test(e.key)) {
       writeLetter(r, c, e.key.toUpperCase());
-      moveNext(r, c);
+      advanceAfterLetter(r, c);
       return;
     }
     if (e.key === 'Backspace') {
@@ -297,6 +297,15 @@ function moveBy(dr, dc) {
   }
 }
 
+function advanceAfterLetter(r, c) {
+  const entry = (state.cellToEntries[`${r},${c}`] || {})[state.active.dir];
+  if (!entry) return moveNext(r, c);
+  const cells = entryCells(entry, state.active.dir);
+  const last = cells[cells.length - 1];
+  if (last[0] === r && last[1] === c) moveToNextWord(false);
+  else moveNext(r, c);
+}
+
 function moveToNextWord(reverse) {
   const list = state.active.dir === 'across' ? state.puzzle.across : state.puzzle.down;
   const entries = state.cellToEntries[`${state.active.row},${state.active.col}`] || {};
@@ -305,7 +314,9 @@ function moveToNextWord(reverse) {
   const idx = list.findIndex(e => e.number === current.number);
   const next = reverse ? (idx - 1 + list.length) % list.length : (idx + 1) % list.length;
   const e = list[next];
-  selectCell(e.row, e.col);
+  const empty = entryCells(e, state.active.dir).find(([rr, cc]) => !state.inputs[`${rr},${cc}`]);
+  const [tr, tc] = empty || [e.row, e.col];
+  selectCell(tr, tc, false);
 }
 
 // ---------- LISTA DE PISTAS ----------
