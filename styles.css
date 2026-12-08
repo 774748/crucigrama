@@ -582,9 +582,9 @@ body {
   .footer-base { flex-direction: column; gap: 8px; }
 }
 
-.cell.wrong { background: #f3c4be !important; color: var(--accent); }
+.cell.wrong .cell-letter { color: var(--accent); }
 .cell.right { color: var(--ink); }
-[data-theme="dark"] .cell.wrong { background: #5a2a26 !important; color: #f0a098; }
+[data-theme="dark"] .cell.wrong .cell-letter { color: #f0a098; }
 
 .clue-tag {
   display: inline-block;
