@@ -256,6 +256,7 @@ function writeLetter(r, c, letter) {
   const span = state.cells[r][c].querySelector('.cell-letter');
   if (span) span.textContent = letter;
   state.cells[r][c].classList.remove('wrong', 'right');
+  clearCheckMarks(r, c);
   updateClueProgress();
 }
 
@@ -334,6 +335,37 @@ function buildClueLists() {
   render(state.puzzle.down, downList, 'down');
 }
 
+function clueItem(entry, dir) {
+  const list = document.getElementById(dir === 'across' ? 'acrossList' : 'downList');
+  return list.querySelector(`.clue-item[data-number="${entry.number}"]`);
+}
+
+function entryCells(entry, dir) {
+  return Array.from({ length: entry.length }, (_, i) =>
+    dir === 'across' ? [entry.row, entry.col + i] : [entry.row + i, entry.col]);
+}
+
+function markCheckedClues() {
+  const mark = (entry, dir) => {
+    const li = clueItem(entry, dir);
+    if (!li) return;
+    li.classList.remove('ok', 'bad');
+    const cells = entryCells(entry, dir);
+    if (!cells.every(([r, c]) => state.inputs[`${r},${c}`])) return;
+    const right = cells.every(([r, c]) => state.inputs[`${r},${c}`] === state.puzzle.solution[r][c]);
+    li.classList.add(right ? 'ok' : 'bad');
+  };
+  state.puzzle.across.forEach(e => mark(e, 'across'));
+  state.puzzle.down.forEach(e => mark(e, 'down'));
+}
+
+function clearCheckMarks(r, c) {
+  const entries = state.cellToEntries[`${r},${c}`] || {};
+  for (const dir of ['across', 'down']) {
+    if (entries[dir]) clueItem(entries[dir], dir)?.classList.remove('ok', 'bad');
+  }
+}
+
 function updateClueProgress() {
   const checkEntry = (entry, dir) => {
     let complete = true;
@@ -383,6 +415,7 @@ function checkAnswers() {
       else allRight = false;
     }
   }
+  markCheckedClues();
   if (allRight && hasInput) showVictory();
 }
 
@@ -406,7 +439,7 @@ function clearAll() {
       cell.classList.remove('wrong', 'right');
     }
   }
-  document.querySelectorAll('.clue-item.solved').forEach(el => el.classList.remove('solved'));
+  document.querySelectorAll('.clue-item').forEach(el => el.classList.remove('solved', 'ok', 'bad'));
 }
 
 function togglePause() {

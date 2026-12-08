@@ -464,6 +464,9 @@ body {
 .clue-item:hover { background: var(--bg-soft); color: var(--ink); }
 .clue-item.active { background: var(--highlight-soft); color: var(--ink); }
 .clue-item.solved { color: var(--ink-mute); text-decoration: line-through; text-decoration-color: var(--ink-mute); text-decoration-thickness: 1px; }
+.clue-item.ok { color: #2e7d32; text-decoration: line-through; text-decoration-color: #2e7d32; text-decoration-thickness: 2px; }
+.clue-item.bad { color: var(--accent); text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+[data-theme="dark"] .clue-item.ok { color: #7cc47f; text-decoration-color: #7cc47f; }
 .clue-num {
   font-family: var(--mono);
   font-size: 12px;
