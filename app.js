@@ -140,10 +140,10 @@ function sizeGridSquare() {
 }
 
 // ---------- INTERACCIÓN ----------
-function selectCell(r, c) {
+function selectCell(r, c, toggle = true) {
   if (state.puzzle.grid[r][c] === 1) return;
 
-  if (state.active.row === r && state.active.col === c) {
+  if (toggle && state.active.row === r && state.active.col === c) {
     state.active.dir = state.active.dir === 'across' ? 'down' : 'across';
   }
   state.active.row = r;
@@ -325,7 +325,7 @@ function buildClueLists() {
       li.innerHTML = `<span class="clue-num">${e.number}</span><span class="clue-text">${pista}${marca}</span>`;
       li.addEventListener('click', () => {
         state.active.dir = dir;
-        selectCell(e.row, e.col);
+        selectCell(e.row, e.col, false);
       });
       list.appendChild(li);
     }
