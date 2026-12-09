@@ -242,7 +242,9 @@ function setupKeyboard() {
     if (e.key === 'ArrowLeft')  { e.preventDefault(); moveBy(0, -1); return; }
     if (e.key === 'ArrowDown')  { e.preventDefault(); moveBy(1, 0); return; }
     if (e.key === 'ArrowUp')    { e.preventDefault(); moveBy(-1, 0); return; }
-    if (e.key === 'Tab') { e.preventDefault(); moveToNextWord(e.shiftKey); return; }
+    if (e.key === 'Tab' || (e.key === 'Enter' && !e.target.closest('button'))) {
+      e.preventDefault(); moveToNextWord(e.shiftKey); return;
+    }
     if (e.key === ' ') {
       e.preventDefault();
       state.active.dir = state.active.dir === 'across' ? 'down' : 'across';
