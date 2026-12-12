@@ -209,7 +209,6 @@ function highlightActiveClueInList() {
   for (const li of items) {
     if (parseInt(li.dataset.number) === entry.number) {
       li.classList.add('active');
-      li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       break;
     }
   }
