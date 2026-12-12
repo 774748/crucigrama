@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -31,6 +32,9 @@ def main():
         headers=headers)
     try:
         urllib.request.urlopen(req, timeout=30)
+    except urllib.error.HTTPError as e:
+        print(f"[solution] upload failed: {e} {e.read().decode(errors='replace')}")
+        sys.exit(1)
     except Exception as e:
         print(f"[solution] upload failed: {e}")
         sys.exit(1)
