@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .env
 API_Claude.txt
+database_password.txt

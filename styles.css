@@ -622,3 +622,22 @@ body {
   .clues-panel { padding: 24px 20px; max-height: none; }
   .hero-stats { gap: 32px; flex-wrap: wrap; }
 }
+/* ---------- Accounts / competition ---------- */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(26,24,20,.6); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 20px; }
+.modal { position: relative; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 32px; width: 100%; max-width: 400px; box-shadow: var(--shadow-md); }
+.modal-title { font-family: var(--serif); font-size: 26px; font-weight: 500; margin: 0 0 6px; }
+.modal-text { color: var(--ink-soft); font-size: 14px; margin: 0 0 18px; }
+.modal-form { display: flex; flex-direction: column; gap: 10px; }
+.modal-form input { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; font: 15px var(--sans); background: var(--bg); color: var(--ink); }
+.modal-form input:focus { outline: none; border-color: var(--ink-mute); }
+.modal-msg { min-height: 20px; font-size: 13px; color: var(--ink-soft); margin: 12px 0 0; }
+.modal-close { position: absolute; top: 10px; right: 14px; background: none; border: 0; font-size: 26px; line-height: 1; color: var(--ink-mute); cursor: pointer; }
+.modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 20px; font-size: 13px; color: var(--ink-soft); }
+.modal-stats div { display: flex; flex-direction: column; }
+.modal-stats b { font-family: var(--mono); font-size: 20px; color: var(--ink); }
+.btn-ghost-text { background: none; border: 0; padding: 0; color: var(--accent); font: 500 14px var(--sans); cursor: pointer; }
+.victory-official { margin-bottom: 20px; color: var(--ink-soft); font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.victory-official:empty { display: none; }
+.victory-time { font-family: var(--mono); font-size: 22px; color: var(--ink); }
+.victory-detail { font-size: 12px; color: var(--ink-mute); }
+.victory-pos { font-size: 15px; color: var(--ink); }

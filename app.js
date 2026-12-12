@@ -11,6 +11,9 @@ const state = {
   startTime: Date.now(),
   elapsed: 0,
   cellToEntries: {},
+  checks: 0,
+  reveals: 0,
+  solved: false,
 };
 
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -259,6 +262,18 @@ function writeLetter(r, c, letter) {
   state.cells[r][c].classList.remove('wrong', 'right');
   clearCheckMarks(r, c);
   updateClueProgress();
+  if (letter) autoSolve();
+}
+
+function isComplete() {
+  for (let r = 0; r < state.puzzle.size; r++)
+    for (let c = 0; c < state.puzzle.size; c++)
+      if (state.puzzle.grid[r][c] !== 1 && state.inputs[`${r},${c}`] !== state.puzzle.solution[r][c]) return false;
+  return true;
+}
+
+function autoSolve() {
+  if (!state.solved && isComplete()) showVictory();
 }
 
 function moveNext(r, c) {
@@ -444,6 +459,7 @@ function checkCell(r, c) {
 }
 
 function checkWord() {
+  if (!state.solved) state.checks++;
   const dir = state.active.dir;
   const entry = (state.cellToEntries[`${state.active.row},${state.active.col}`] || {})[dir];
   if (!entry) return;
@@ -456,6 +472,7 @@ function checkWord() {
 }
 
 function checkAnswers() {
+  if (!state.solved) state.checks++;
   let allRight = true, hasInput = false;
   for (let r = 0; r < state.puzzle.size; r++) {
     for (let c = 0; c < state.puzzle.size; c++) {
@@ -471,13 +488,14 @@ function checkAnswers() {
     }
   }
   markCheckedClues();
-  if (allRight && hasInput) showVictory();
+  if (allRight && hasInput && !state.solved) showVictory();
 }
 
 function revealLetter() {
   const r = state.active.row, c = state.active.col;
   if (state.puzzle.grid[r][c] === 1) return;
   const expected = state.puzzle.solution[r][c];
+  if (!state.solved && state.inputs[`${r},${c}`] !== expected) state.reveals++;
   writeLetter(r, c, expected);
   state.cells[r][c].classList.add('right');
 }
@@ -499,7 +517,7 @@ function clearAll() {
 
 function togglePause() {
   state.paused = !state.paused;
-  if (!state.paused) state.startTime = Date.now() - state.elapsed * 1000;
+  if (!state.paused && !(window.Competition && Competition.official)) state.startTime = Date.now() - state.elapsed * 1000;
   const btn = document.getElementById('pauseBtn');
   btn.innerHTML = state.paused
     ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg> Reanudar'
@@ -507,17 +525,21 @@ function togglePause() {
 }
 
 function showVictory() {
+  state.solved = true;
   const time = document.getElementById('timer').textContent;
   const overlay = document.createElement('div');
+  overlay.className = 'victory-overlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(26,24,20,.85);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(8px);';
   overlay.innerHTML = `
     <div style="background:var(--paper);padding:48px 56px;border-radius:14px;text-align:center;max-width:420px;">
       <div style="font-family:var(--serif);font-size:48px;font-weight:500;letter-spacing:-0.03em;margin-bottom:8px;">¡Resuelto!</div>
       <div style="font-family:var(--mono);font-size:32px;color:var(--accent);margin-bottom:24px;">${time}</div>
-      <div style="color:var(--ink-soft);margin-bottom:24px;">Has completado el crucigrama del día.</div>
+      <div style="color:var(--ink-soft);margin-bottom:16px;">Has completado el crucigrama del día.</div>
+      <div class="victory-official" id="victoryOfficial"></div>
       <button class="btn-primary" onclick="this.parentElement.parentElement.remove()" style="font-size:14px;">Cerrar</button>
     </div>`;
   document.body.appendChild(overlay);
+  if (window.Competition) Competition.onSolved();
 }
 
 // ---------- TEMA + TIMERS ----------
@@ -528,7 +550,8 @@ document.getElementById('themeToggle').addEventListener('click', () => {
 
 function startTimer() {
   setInterval(() => {
-    if (state.paused) return;
+    if (state.paused && !(window.Competition && Competition.official)) return;
+    if (state.solved) return;
     state.elapsed = Math.floor((Date.now() - state.startTime) / 1000);
     const m = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
     const s = String(state.elapsed % 60).padStart(2, '0');
@@ -564,6 +587,7 @@ async function init() {
   setupButtons();
   setupCheckMenu();
   startTimer();
+  if (window.Competition) Competition.init(state);
 }
 
 init();

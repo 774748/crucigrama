@@ -43,6 +43,12 @@ jobs:
           done
           echo "Publishing last attempt with missing clues"
 
+      - name: Upload solution hash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python generator/publish_solution.py
+
       - name: Archive and commit
         run: |
           mkdir -p archive
