@@ -26,12 +26,12 @@ const Competition = (() => {
   }
 
   // ---------- Modal ----------
-  function openModal(html) {
+  function openModal(html, cls = '') {
     closeModal();
     const wrap = document.createElement('div');
     wrap.className = 'modal-backdrop';
     wrap.id = 'compModal';
-    wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+    wrap.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;
     wrap.addEventListener('click', e => { if (e.target === wrap) closeModal(); });
     document.body.appendChild(wrap);
     game.paused = true;
@@ -115,6 +115,7 @@ const Competition = (() => {
       closeModal();
       renderHeader();
       await startOfficial();
+      if (window.Ranking) Ranking.handleInvite();
     };
   }
 
@@ -206,7 +207,27 @@ const Competition = (() => {
     box.innerHTML = `
       <div class="victory-time">${fmt(finalSec)}</div>
       <div class="victory-detail">Tiempo oficial${pen ? ` (incluye +${pen} s por ayudas)` : ''}</div>
-      ${me ? `<div class="victory-pos">Puesto <b>${me.pos}</b> de hoy</div>` : ''}`;
+      ${me ? `<div class="victory-pos">Puesto <b>${me.pos}</b> de hoy</div>` : ''}
+      <button class="btn-primary" id="shareBtn" type="button">Compartir resultado</button>
+      <button class="btn-ghost-text" id="victoryRanking" type="button">Ver ranking</button>`;
+    $('shareBtn').onclick = () => shareResult(finalSec, me ? me.pos : null);
+    $('victoryRanking').onclick = () => {
+      document.querySelector('.victory-overlay')?.remove();
+      window.Ranking && Ranking.open();
+    };
+    window.Ranking && Ranking.refreshStats();
+  }
+
+  async function shareResult(sec, pos) {
+    const d = new Date(game.puzzle.date + 'T12:00:00');
+    const date = `${d.getDate()}/${d.getMonth() + 1}`;
+    const text = `Crucigrama Diario ${date} · ${fmt(sec)}${pos ? ` · ${pos}.º de hoy` : ''}. ¿Me ganas?`;
+    const url = location.origin + location.pathname;
+    try {
+      if (navigator.share) { await navigator.share({ text, url }); return; }
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      showToast('Resultado copiado. ¡Pégalo donde quieras!');
+    } catch (e) { /* cancelled */ }
   }
 
   async function giveUp() {
@@ -222,6 +243,7 @@ const Competition = (() => {
     if (!window.supabase || !window.CRUCIGRAMA_CONFIG) { console.warn('Supabase not configured'); return; }
     const cfg = window.CRUCIGRAMA_CONFIG;
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+    if (window.Ranking) Ranking.refreshStats();
     const { data: { session } } = await sb.auth.getSession();
     await onSession(session);
     sb.auth.onAuthStateChange((event, s) => {
@@ -240,12 +262,20 @@ const Competition = (() => {
     renderHeader();
     if (user && !profile) showNickname();
     else await startOfficial();
+    if (user && profile && window.Ranking) Ranking.handleInvite();
   }
 
   return {
     init,
     onSolved,
     giveUp,
+    fmt,
+    openModal,
+    closeModal,
+    showLogin,
+    showNickname,
+    errorText,
+    get user() { return user; },
     get official() { return available; },
     get client() { return sb; },
     get profile() { return profile; },

@@ -646,3 +646,30 @@ body {
 .victory-detail { font-size: 12px; color: var(--ink-mute); }
 .victory-pos { font-size: 15px; color: var(--ink); }
 .code-input { font-family: var(--mono) !important; font-size: 22px !important; letter-spacing: .3em; text-align: center; }
+
+/* ---------- Ranking & leagues ---------- */
+.modal.modal-wide { max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; }
+.rk-tabs { display: flex; gap: 6px; margin: 14px 0 16px; border-bottom: 1px solid var(--line); }
+.rk-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; font: 500 14px var(--sans); color: var(--ink-soft); cursor: pointer; margin-bottom: -1px; }
+.rk-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.rk-subtabs { margin-top: 8px; }
+.rk-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rk-table th { text-align: left; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-mute); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.rk-table td { padding: 8px; border-bottom: 1px solid var(--line); }
+.rk-table td:last-child, .rk-table th:last-child { text-align: right; }
+.rk-table tr.me td { background: var(--highlight-soft); font-weight: 600; }
+.rk-table td:first-child { font-family: var(--mono); color: var(--ink-soft); width: 36px; }
+.rk-empty { color: var(--ink-mute); font-size: 14px; padding: 12px 0; }
+.rk-note { color: var(--ink-mute); font-size: 12px; margin-top: 10px; }
+.rk-cta { margin-top: 18px; padding: 14px; background: var(--bg-soft); border-radius: 10px; font-size: 14px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.lg-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.lg-card { text-align: left; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.lg-card:hover { border-color: var(--ink-mute); }
+.lg-name { font: 600 16px var(--serif); }
+.lg-meta { font-size: 12px; color: var(--ink-mute); }
+.lg-form { display: flex; gap: 8px; margin-top: 10px; }
+.lg-form input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: 14px var(--sans); background: var(--bg); color: var(--ink); }
+.lg-code-input { text-transform: uppercase; font-family: var(--mono) !important; letter-spacing: .15em; }
+.lg-title { font: 500 22px var(--serif); margin: 10px 0 6px; }
+.lg-invite { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); }
+.lg-leave { margin-top: 18px; color: var(--ink-mute); }

@@ -653,6 +653,7 @@ async function init() {
   setupButtons();
   setupCheckMenu();
   startTimer();
+  if (window.Ranking) Ranking.setup();
   if (window.Competition) Competition.init(state);
 }
 
