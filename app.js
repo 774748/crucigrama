@@ -272,8 +272,17 @@ function isComplete() {
   return true;
 }
 
+function isFull() {
+  for (let r = 0; r < state.puzzle.size; r++)
+    for (let c = 0; c < state.puzzle.size; c++)
+      if (state.puzzle.grid[r][c] !== 1 && !state.inputs[`${r},${c}`]) return false;
+  return true;
+}
+
 function autoSolve() {
-  if (!state.solved && isComplete()) showVictory();
+  if (state.solved) return;
+  if (isComplete()) return showVictory();
+  if (isFull()) showToast('Has rellenado todo, pero algunas palabras no son correctas.');
 }
 
 function moveNext(r, c) {
@@ -419,33 +428,51 @@ function setupButtons() {
   document.querySelectorAll('.tool-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.action;
-      if (action === 'check-menu') toggleCheckMenu();
-      else if (action === 'reveal') revealLetter();
+      if (action === 'check-menu') toggleMenu('checkMenu');
+      else if (action === 'reveal-menu') toggleMenu('revealMenu');
       else if (action === 'clear') clearAll();
       else if (action === 'pause') togglePause();
     });
   });
 }
 
-function toggleCheckMenu(force) {
-  const menu = document.getElementById('checkMenu');
-  const open = force !== undefined ? force : !menu.classList.contains('open');
-  menu.classList.toggle('open', open);
-  menu.querySelector('[data-action="check-menu"]').setAttribute('aria-expanded', open);
+function toggleMenu(id, force) {
+  document.querySelectorAll('.tool-menu').forEach(menu => {
+    const open = menu.id === id && (force !== undefined ? force : !menu.classList.contains('open'));
+    menu.classList.toggle('open', open);
+    menu.querySelector('.tool-btn').setAttribute('aria-expanded', open);
+  });
 }
 
 function setupCheckMenu() {
+  const actions = {
+    'check-word': checkWord, 'check-all': checkAnswers,
+    'reveal-letter': revealLetter, 'reveal-word': revealWord, 'reveal-all': revealAll,
+  };
   document.querySelectorAll('.tool-menu-item').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.action === 'check-word') checkWord();
-      else checkAnswers();
-      toggleCheckMenu(false);
+      toggleMenu(null);
+      actions[btn.dataset.action]();
     });
   });
   document.addEventListener('click', e => {
-    if (!e.target.closest('#checkMenu')) toggleCheckMenu(false);
+    if (!e.target.closest('.tool-menu')) toggleMenu(null);
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleCheckMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(null); });
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
 function checkCell(r, c) {
@@ -491,13 +518,39 @@ function checkAnswers() {
   if (allRight && hasInput && !state.solved) showVictory();
 }
 
-function revealLetter() {
-  const r = state.active.row, c = state.active.col;
+function revealCell(r, c) {
   if (state.puzzle.grid[r][c] === 1) return;
   const expected = state.puzzle.solution[r][c];
   if (!state.solved && state.inputs[`${r},${c}`] !== expected) state.reveals++;
   writeLetter(r, c, expected);
   state.cells[r][c].classList.add('right');
+}
+
+function revealLetter() {
+  revealCell(state.active.row, state.active.col);
+}
+
+function revealWord() {
+  const dir = state.active.dir;
+  const entry = (state.cellToEntries[`${state.active.row},${state.active.col}`] || {})[dir];
+  if (!entry) return;
+  entryCells(entry, dir).forEach(([r, c]) => { if (!state.solved) revealCell(r, c); });
+}
+
+function revealAll() {
+  if (state.solved) return;
+  if (!confirm('Si revelas todo el crucigrama, hoy no puntuarás en el ranking. ¿Continuar?')) return;
+  state.solved = true;
+  state.gaveUp = true;
+  for (let r = 0; r < state.puzzle.size; r++)
+    for (let c = 0; c < state.puzzle.size; c++) {
+      if (state.puzzle.grid[r][c] === 1) continue;
+      writeLetter(r, c, state.puzzle.solution[r][c]);
+      state.cells[r][c].classList.add('right');
+    }
+  markCheckedClues();
+  if (window.Competition) Competition.giveUp();
+  showToast('Crucigrama revelado. Hoy no puntúas en el ranking.');
 }
 
 function clearAll() {

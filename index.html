@@ -104,10 +104,18 @@
             <button class="tool-menu-item" role="menuitem" data-action="check-all">Todo el crucigrama</button>
           </div>
         </div>
-        <button class="tool-btn" data-action="reveal" title="Revelar letra">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          Revelar
-        </button>
+        <div class="tool-menu" id="revealMenu">
+          <button class="tool-btn" data-action="reveal-menu" title="Revelar" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Revelar
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tool-menu-list" role="menu">
+            <button class="tool-menu-item" role="menuitem" data-action="reveal-letter">Esta letra <span class="menu-note">+60 s</span></button>
+            <button class="tool-menu-item" role="menuitem" data-action="reveal-word">Esta palabra <span class="menu-note">+60 s por letra</span></button>
+            <button class="tool-menu-item" role="menuitem" data-action="reveal-all">Todo el crucigrama <span class="menu-note">no puntúa</span></button>
+          </div>
+        </div>
         <button class="tool-btn" data-action="clear" title="Borrar">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
           Borrar

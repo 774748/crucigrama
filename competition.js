@@ -49,10 +49,10 @@ const Competition = (() => {
     if (!sb) { alert('El sistema de cuentas no está disponible ahora mismo.'); return; }
     const m = openModal(`
       <h3 class="modal-title">Entra para competir</h3>
-      <p class="modal-text">Te enviamos un enlace a tu email. Sin contraseñas.</p>
+      <p class="modal-text">Te enviamos un código a tu email. Sin contraseñas.</p>
       <form id="loginForm" class="modal-form">
         <input type="email" id="loginEmail" required placeholder="tu@email.com" autocomplete="email">
-        <button class="btn-primary" type="submit">Enviarme el enlace</button>
+        <button class="btn-primary" type="submit">Enviarme el código</button>
       </form>
       <p class="modal-msg" id="loginMsg"></p>
       <button class="modal-close" type="button" aria-label="Cerrar">×</button>`);
@@ -60,12 +60,40 @@ const Competition = (() => {
     m.querySelector('#loginForm').onsubmit = async e => {
       e.preventDefault();
       const email = $('loginEmail').value.trim();
-      const msg = $('loginMsg');
-      msg.textContent = 'Enviando…';
+      const btn = m.querySelector('#loginForm button');
+      btn.disabled = true;
+      $('loginMsg').textContent = 'Enviando…';
       const { error } = await sb.auth.signInWithOtp({
         email, options: { emailRedirectTo: location.origin + location.pathname },
       });
-      msg.textContent = error ? errorText(error) : `Listo. Abre el enlace que te hemos enviado a ${email}.`;
+      btn.disabled = false;
+      if (error) { $('loginMsg').textContent = errorText(error); return; }
+      showCode(email);
+    };
+  }
+
+  function showCode(email) {
+    const m = openModal(`
+      <h3 class="modal-title">Revisa tu email</h3>
+      <p class="modal-text">Escribe el código que te hemos enviado a <b>${escapeHtml(email)}</b>.</p>
+      <form id="codeForm" class="modal-form">
+        <input type="text" id="codeInput" required inputmode="numeric" autocomplete="one-time-code"
+               pattern="[0-9]{6,10}" maxlength="10" placeholder="123456" class="code-input">
+        <button class="btn-primary" type="submit">Entrar</button>
+      </form>
+      <p class="modal-msg" id="codeMsg"></p>
+      <button class="btn-ghost-text" id="codeBack" type="button">Usar otro email</button>
+      <button class="modal-close" type="button" aria-label="Cerrar">×</button>`);
+    m.querySelector('.modal-close').onclick = closeModal;
+    m.querySelector('#codeBack').onclick = showLogin;
+    m.querySelector('#codeForm').onsubmit = async e => {
+      e.preventDefault();
+      $('codeMsg').textContent = 'Comprobando…';
+      const token = $('codeInput').value.trim();
+      const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+      if (error) { $('codeMsg').textContent = 'Código incorrecto o caducado.'; return; }
+      if ($('codeForm')) closeModal();
+      if (!user || user.id !== data.user.id) await onSession(data.session);
     };
   }
 
@@ -136,9 +164,14 @@ const Competition = (() => {
     available = true;
     startedAt = Date.parse(data);
     game.startTime = startedAt;
-    const { data: mine } = await sb.from('results').select('final_seconds, finished_at')
-      .eq('puzzle_date', game.puzzle.date).maybeSingle();
-    if (mine && mine.finished_at) game.officialDone = mine.final_seconds;
+    const { data: mine } = await sb.from('results').select('final_seconds, finished_at, gave_up')
+      .eq('puzzle_date', game.puzzle.date).eq('user_id', user.id).maybeSingle();
+    if (mine && mine.finished_at) {
+      game.solved = true;
+      if (mine.final_seconds != null) $('timer').textContent = fmt(mine.final_seconds);
+      showToast(mine.gave_up ? 'Hoy revelaste el crucigrama: no puntúas en el ranking.'
+                             : `Ya has terminado el crucigrama de hoy: ${fmt(mine.final_seconds)}.`);
+    }
   }
 
   function answerString() {
@@ -176,6 +209,12 @@ const Competition = (() => {
       ${me ? `<div class="victory-pos">Puesto <b>${me.pos}</b> de hoy</div>` : ''}`;
   }
 
+  async function giveUp() {
+    if (!user || !profile || !available) return;
+    const { error } = await sb.rpc('give_up_puzzle', { p_date: game.puzzle.date });
+    if (error) console.warn('give_up_puzzle:', error.message);
+  }
+
   // ---------- Init ----------
   async function init(gameState) {
     game = gameState;
@@ -186,7 +225,7 @@ const Competition = (() => {
     const { data: { session } } = await sb.auth.getSession();
     await onSession(session);
     sb.auth.onAuthStateChange((event, s) => {
-      if (event === 'SIGNED_IN' && (!user || user.id !== s.user.id)) onSession(s);
+      if (event === 'SIGNED_IN' && s && (!user || user.id !== s.user.id)) onSession(s);
       if (event === 'SIGNED_OUT') { user = null; profile = null; renderHeader(); }
     });
   }
@@ -206,6 +245,7 @@ const Competition = (() => {
   return {
     init,
     onSolved,
+    giveUp,
     get official() { return available; },
     get client() { return sb; },
     get profile() { return profile; },

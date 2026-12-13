@@ -27,6 +27,7 @@ create table public.results (
   reveals int not null default 0,
   raw_seconds int,
   final_seconds int,
+  gave_up boolean not null default false,
   primary key (user_id, puzzle_date)
 );
 create index results_date_idx on public.results (puzzle_date, final_seconds);
@@ -94,6 +95,7 @@ declare
 begin
   select * into v_row from results where user_id = auth.uid() and puzzle_date = p_date for update;
   if not found then raise exception 'puzzle not started'; end if;
+  if v_row.gave_up then return null; end if;
   if v_row.finished_at is not null then return v_row.final_seconds; end if;
   if encode(extensions.digest(upper(p_answer), 'sha256'), 'hex')
      <> (select answer_hash from solutions where puzzle_date = p_date) then
@@ -105,6 +107,14 @@ begin
          raw_seconds = v_raw, final_seconds = v_final
    where user_id = auth.uid() and puzzle_date = p_date;
   return v_final;
+end $$;
+
+create or replace function public.give_up_puzzle(p_date date)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not authenticated'; end if;
+  update results set gave_up = true, finished_at = coalesce(finished_at, now()), final_seconds = null, raw_seconds = null
+   where user_id = auth.uid() and puzzle_date = p_date and finished_at is null;
 end $$;
 
 -- Leagues --------------------------------------------------------------
@@ -160,7 +170,7 @@ language sql stable security definer set search_path = public as $$
   select rank() over (order by r.final_seconds), p.nickname, r.final_seconds, r.checks, r.reveals, p.id = auth.uid()
     from league_members m
     join profiles p on p.id = m.user_id
-    join results r on r.user_id = m.user_id and r.puzzle_date = p_date and r.finished_at is not null
+    join results r on r.user_id = m.user_id and r.puzzle_date = p_date and r.finished_at is not null and not r.gave_up
    where m.league_id = p_league and public.is_member(p_league)
    order by r.final_seconds;
 $$;
@@ -172,7 +182,7 @@ language sql stable security definer set search_path = public as $$
     select r.user_id, r.puzzle_date,
            rank() over (partition by r.puzzle_date order by r.final_seconds) as day_pos
       from results r join league_members m on m.user_id = r.user_id and m.league_id = p_league
-     where r.finished_at is not null
+     where r.finished_at is not null and not r.gave_up
        and r.puzzle_date between date_trunc('week', p_date)::date and date_trunc('week', p_date)::date + 6
   ), totals as (
     select user_id,
@@ -193,7 +203,7 @@ language sql stable security definer set search_path = public as $$
     select r.user_id, r.final_seconds,
            rank() over (partition by r.puzzle_date order by r.final_seconds) as day_pos
       from results r join league_members m on m.user_id = r.user_id and m.league_id = p_league
-     where r.finished_at is not null
+     where r.finished_at is not null and not r.gave_up
   )
   select p.nickname, count(*) filter (where day_pos = 1), count(*), min(final_seconds), avg(final_seconds)::int, p.id = auth.uid()
     from daily d join profiles p on p.id = d.user_id
@@ -208,7 +218,7 @@ language sql stable security definer set search_path = public as $$
   select * from (
     select rank() over (order by r.final_seconds) as pos, p.nickname, r.final_seconds, p.id = auth.uid() as is_me
       from results r join profiles p on p.id = r.user_id
-     where r.puzzle_date = p_date and r.finished_at is not null
+     where r.puzzle_date = p_date and r.finished_at is not null and not r.gave_up
   ) t
   where t.pos <= least(p_limit, 500) or t.is_me
   order by t.pos;
@@ -220,7 +230,7 @@ language sql stable security definer set search_path = public as $$
   with days as (
     select puzzle_date, final_seconds,
            puzzle_date - (row_number() over (order by puzzle_date))::int as grp
-      from results where user_id = auth.uid() and finished_at is not null
+      from results where user_id = auth.uid() and finished_at is not null and not gave_up
   ), streaks as (
     select grp, count(*)::int as len, max(puzzle_date) as last_day from days group by grp
   )
@@ -234,13 +244,13 @@ $$;
 -- Permissions ----------------------------------------------------------
 
 revoke execute on function
-  public.start_puzzle(date), public.finish_puzzle(date, text, int, int),
+  public.start_puzzle(date), public.finish_puzzle(date, text, int, int), public.give_up_puzzle(date),
   public.create_league(text), public.join_league(text), public.leave_league(uuid), public.my_leagues(),
   public.league_day(uuid, date), public.league_week(uuid, date), public.league_alltime(uuid),
   public.global_day(date, int), public.my_stats(), public.is_member(uuid)
 from public, anon;
 grant execute on function
-  public.start_puzzle(date), public.finish_puzzle(date, text, int, int),
+  public.start_puzzle(date), public.finish_puzzle(date, text, int, int), public.give_up_puzzle(date),
   public.create_league(text), public.join_league(text), public.leave_league(uuid), public.my_leagues(),
   public.league_day(uuid, date), public.league_week(uuid, date), public.league_alltime(uuid),
   public.global_day(date, int), public.my_stats(), public.is_member(uuid)
