@@ -313,7 +313,7 @@ body {
 
 .puzzle-grid {
   display: grid;
-  grid-template-columns: minmax(520px, 1fr) 380px;
+  grid-template-columns: minmax(520px, 1fr) 360px;
   gap: 0;
   align-items: start;
 }
@@ -323,7 +323,8 @@ body {
 
 /* GRID */
 .grid-wrapper {
-  padding: 32px;
+  --board: min(100%, calc(100vh - 170px));
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -347,8 +348,7 @@ body {
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.5) inset,
     var(--shadow-md);
-  width: 100%;
-  max-width: 560px;
+  width: var(--board);
 }
 
 .grid {
@@ -376,7 +376,7 @@ body {
   align-items: center;
   justify-content: center;
   font-family: var(--serif);
-  font-size: clamp(11px, 1.8vw, 20px);
+  font-size: clamp(11px, 2.1vw, 26px);
   font-weight: 500;
   color: var(--ink);
   text-transform: uppercase;
@@ -401,7 +401,7 @@ body {
 }
 
 .active-clue {
-  margin-top: 24px;
+  margin-top: 10px;
   padding: 14px 20px;
   background: var(--bg-soft);
   border: 1px solid var(--line);
@@ -409,8 +409,7 @@ body {
   display: flex;
   gap: 12px;
   align-items: center;
-  width: 100%;
-  max-width: 580px;
+  width: var(--board);
   min-height: 50px;
 }
 .active-clue-tag {
@@ -435,7 +434,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  max-height: 720px;
+  max-height: calc(100vh - 90px);
   overflow-y: auto;
 }
 .clues-panel::-webkit-scrollbar { width: 4px; }
@@ -621,7 +620,7 @@ body {
   .nav { display: none; }
   .main { padding: 40px 20px 60px; }
   .puzzle-toolbar { padding: 14px 16px; }
-  .grid-wrapper { padding: 20px; }
+  .grid-wrapper { padding: 10px; --board: 100%; }
   .clues-panel { padding: 24px 20px; max-height: none; }
   .hero-stats { gap: 32px; flex-wrap: wrap; }
 }
