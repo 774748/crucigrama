@@ -67,6 +67,8 @@ body {
   z-index: 50;
 }
 [data-theme="dark"] .site-header { background: rgba(20, 19, 15, 0.85); }
+.site-header { transition: transform .25s ease; }
+.site-header.header-hidden { transform: translateY(-100%); }
 
 .header-inner {
   max-width: 1320px;

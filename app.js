@@ -624,12 +624,25 @@ function fillHeroStats() {
   document.getElementById('statBest').textContent = '—';
 }
 
+function setupHeaderAutoHide() {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y > lastY && y > header.offsetHeight) header.classList.add('header-hidden');
+    else if (y < lastY - 4 || y <= header.offsetHeight) header.classList.remove('header-hidden');
+    lastY = y;
+  }, { passive: true });
+}
+
 // ---------- INIT ----------
 async function init() {
   document.getElementById('todayDate').textContent = formatDate(new Date());
   document.getElementById('year').textContent = new Date().getFullYear();
   startCountdown();
   fillHeroStats();
+  setupHeaderAutoHide();
   const ok = await loadPuzzle();
   if (!ok) return;
   document.getElementById('editionNumber').textContent =
