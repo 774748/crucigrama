@@ -34,7 +34,7 @@ const Competition = (() => {
     wrap.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`;
     wrap.addEventListener('click', e => { if (e.target === wrap) closeModal(); });
     document.body.appendChild(wrap);
-    game.paused = true;
+    game.modalOpen = true;
     const first = wrap.querySelector('input');
     if (first) first.focus();
     return wrap;
@@ -42,7 +42,7 @@ const Competition = (() => {
 
   function closeModal() {
     const m = $('compModal');
-    if (m) { m.remove(); game.paused = false; }
+    if (m) { m.remove(); game.modalOpen = false; }
   }
 
   function showLogin() {
@@ -159,14 +159,22 @@ const Competition = (() => {
 
   // ---------- Official time ----------
   async function startOfficial() {
-    if (!user || !profile || !game.puzzle) return;
+    if (!user || !profile || !game.puzzle || game.practice) return;
     const { data, error } = await sb.rpc('start_puzzle', { p_date: game.puzzle.date });
     if (error) { console.warn('start_puzzle:', error.message); available = false; return; }
     available = true;
     startedAt = Date.parse(data);
-    game.startTime = startedAt;
-    const { data: mine } = await sb.from('results').select('final_seconds, finished_at, gave_up')
+    const { data: mine } = await sb.from('results').select('final_seconds, finished_at, gave_up, paused_seconds, paused_at')
       .eq('puzzle_date', game.puzzle.date).eq('user_id', user.id).maybeSingle();
+    const pausedSec = (mine && mine.paused_seconds) || 0;
+    if (mine && mine.paused_at && !mine.finished_at) {
+      game.elapsed = Math.max(0, Math.floor((Date.parse(mine.paused_at) - startedAt) / 1000) - pausedSec);
+      $('timer').textContent = fmt(game.elapsed);
+      setPaused(true);
+    } else {
+      game.startTime = startedAt + pausedSec * 1000;
+      if (game.paused) await sb.rpc('pause_puzzle', { p_date: game.puzzle.date });
+    }
     if (mine && mine.finished_at) {
       game.solved = true;
       if (mine.final_seconds != null) $('timer').textContent = fmt(mine.final_seconds);
@@ -188,6 +196,7 @@ const Competition = (() => {
   async function onSolved() {
     const box = $('victoryOfficial');
     if (!box) return;
+    if (game.practice) { box.textContent = 'Modo práctica: este crucigrama no cuenta para el ranking.'; return; }
     if (!user) {
       box.innerHTML = `Inicia sesión para guardar tu tiempo y entrar en el ranking.
         <button class="btn-primary" id="victoryLogin" type="button">Iniciar sesión</button>`;
@@ -230,6 +239,12 @@ const Competition = (() => {
     } catch (e) { /* cancelled */ }
   }
 
+  async function setPausedRemote(paused) {
+    if (!user || !profile || !available || game.solved) return;
+    const { error } = await sb.rpc(paused ? 'pause_puzzle' : 'resume_puzzle', { p_date: game.puzzle.date });
+    if (error) console.warn('pause:', error.message);
+  }
+
   async function giveUp() {
     if (!user || !profile || !available) return;
     const { error } = await sb.rpc('give_up_puzzle', { p_date: game.puzzle.date });
@@ -269,6 +284,7 @@ const Competition = (() => {
     init,
     onSolved,
     giveUp,
+    setPaused: setPausedRemote,
     fmt,
     openModal,
     closeModal,

@@ -11,6 +11,7 @@ const state = {
   startTime: Date.now(),
   elapsed: 0,
   cellToEntries: {},
+  practice: false,
   checks: 0,
   reveals: 0,
   solved: false,
@@ -38,7 +39,10 @@ function nextPuzzleCountdown() {
 // ---------- CARGA ----------
 async function loadPuzzle() {
   try {
-    const res = await fetch('puzzle.json?v=' + Date.now());
+    const fecha = new URLSearchParams(location.search).get('fecha');
+    const archived = fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha);
+    const res = await fetch((archived ? `archive/${fecha}.json` : 'puzzle.json') + '?v=' + Date.now());
+    state.practice = !!archived;
     if (!res.ok) throw new Error();
     state.puzzle = await res.json();
     console.log('Puzzle cargado:', {
@@ -220,7 +224,7 @@ function highlightActiveClueInList() {
 // ---------- TECLADO ----------
 function setupKeyboard() {
   document.addEventListener('keydown', (e) => {
-    if (state.paused) return;
+    if (state.paused || state.modalOpen) return;
     const r = state.active.row, c = state.active.col;
     if (state.puzzle.grid[r][c] === 1) return;
 
@@ -452,6 +456,7 @@ function setupCheckMenu() {
   document.querySelectorAll('.tool-menu-item').forEach(btn => {
     btn.addEventListener('click', () => {
       toggleMenu(null);
+      if (state.paused) return;
       actions[btn.dataset.action]();
     });
   });
@@ -569,8 +574,15 @@ function clearAll() {
 }
 
 function togglePause() {
-  state.paused = !state.paused;
-  if (!state.paused && !(window.Competition && Competition.official)) state.startTime = Date.now() - state.elapsed * 1000;
+  if (state.solved) return;
+  setPaused(!state.paused);
+  if (window.Competition) Competition.setPaused(state.paused);
+}
+
+function setPaused(paused) {
+  state.paused = paused;
+  if (!paused) state.startTime = Date.now() - state.elapsed * 1000;
+  document.querySelector('.puzzle-grid').classList.toggle('is-paused', paused);
   const btn = document.getElementById('pauseBtn');
   btn.innerHTML = state.paused
     ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg> Reanudar'
@@ -603,7 +615,7 @@ document.getElementById('themeToggle').addEventListener('click', () => {
 
 function startTimer() {
   setInterval(() => {
-    if (state.paused && !(window.Competition && Competition.official)) return;
+    if (state.paused) return;
     if (state.solved) return;
     state.elapsed = Math.floor((Date.now() - state.startTime) / 1000);
     const m = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
@@ -622,6 +634,14 @@ function fillHeroStats() {
   document.getElementById('statPlayers').textContent = '—';
   document.getElementById('statAvg').textContent = '—';
   document.getElementById('statBest').textContent = '—';
+}
+
+function showPracticeBanner() {
+  const bar = document.createElement('div');
+  bar.className = 'practice-banner';
+  bar.innerHTML = `Modo práctica: crucigrama del ${escapeHtml(formatDate(new Date(state.puzzle.date + 'T12:00:00')))}. No cuenta para el ranking.
+    <a href="${location.pathname}">Volver al de hoy</a>`;
+  document.querySelector('.puzzle-shell').prepend(bar);
 }
 
 function setupHeaderAutoHide() {
@@ -645,6 +665,10 @@ async function init() {
   setupHeaderAutoHide();
   const ok = await loadPuzzle();
   if (!ok) return;
+  if (state.practice) {
+    document.getElementById('todayDate').textContent = formatDate(new Date(state.puzzle.date + 'T12:00:00'));
+    showPracticeBanner();
+  }
   document.getElementById('editionNumber').textContent =
     String(state.puzzle.edition || 1).padStart(3, '0');
   buildGrid();
@@ -654,6 +678,7 @@ async function init() {
   setupCheckMenu();
   startTimer();
   if (window.Ranking) Ranking.setup();
+  if (window.Pages) Pages.setup();
   if (window.Competition) Competition.init(state);
 }
 

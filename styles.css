@@ -673,3 +673,21 @@ body {
 .lg-title { font: 500 22px var(--serif); margin: 10px 0 6px; }
 .lg-invite { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); }
 .lg-leave { margin-top: 18px; color: var(--ink-mute); }
+
+/* ---------- Pause ---------- */
+.puzzle-grid { position: relative; }
+.pause-cover { display: none; position: absolute; inset: 0; z-index: 5; align-items: flex-start; justify-content: center; padding-top: 22vh; }
+.puzzle-grid.is-paused .pause-cover { display: flex; }
+.puzzle-grid.is-paused .grid-paper, .puzzle-grid.is-paused .active-clue, .puzzle-grid.is-paused .clues-panel { filter: blur(9px); pointer-events: none; user-select: none; }
+.pause-card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 30px; box-shadow: var(--shadow-md); font: 500 28px var(--serif); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pause-card span { font: 14px var(--sans); color: var(--ink-soft); }
+
+/* ---------- Rules, archive, practice ---------- */
+.rules h4 { font: 600 15px var(--serif); margin: 18px 0 6px; }
+.rules p, .rules li { font-size: 14px; color: var(--ink-soft); line-height: 1.55; }
+.rules ul { padding-left: 18px; margin: 0; }
+.archive-list { display: flex; flex-direction: column; gap: 6px; }
+.archive-item { display: block; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); color: var(--ink); text-decoration: none; font-size: 14px; }
+.archive-item:hover { border-color: var(--ink-mute); }
+.practice-banner { padding: 10px 20px; background: var(--highlight-soft); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.practice-banner a { color: var(--accent); font-weight: 600; }
